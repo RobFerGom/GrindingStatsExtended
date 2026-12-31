@@ -1,0 +1,9 @@
+# Grinding Stats Extended
+
+- Proyecto local en Windows para Trackmania 2020/Openplanet. El directorio desplegable es `plugin/`; `scripts/Local.ps1` crea una unión hacia él. La interfaz es inglesa y la documentación principal española.
+- La dependencia obligatoria es `GrindingStats`. Lee exclusivamente sus exportaciones públicas; no abras sus archivos, no modifiques sus ajustes y no copies código de los repositorios de referencia.
+- Consulta el manifiesto y las exportaciones **instaladas** además del upstream. Contrasta las firmas Openplanet con `%USERPROFILE%\OpenplanetNext\OpenplanetCore.json` y los nodos de juego con `Openplanet.h`. El identificador de plugin y el nombre de módulo importado pueden diferir.
+- Mantén `Race.as` separado de presentación y almacenamiento. Los índices representan pasos ordinales de carrera. No inventes eventos al engancharte, cambiar de mapa, reiniciar o recargar. No uses la diferencia bruta de totales GS/Extended como historial sin CP.
+- Guarda únicamente los datos propios bajo `IO::FromStorageFolder`. Migra explícitamente cualquier cambio de esquema SQLite. Conserva el vínculo UID/CP y el orden escritura confirmada → actualización de memoria.
+- Ejecuta `python tests/check.py` con Python 3.11+ y comprueba la compilación real recargando **solo** este plugin en el juego. La prueba opcional `tests/Replay.as` requiere una compilación temporal que la incluya e invoque `VerifyReplay()` antes de `Store::Open()`. Retira la invocación y el archivo de la carpeta desplegada y recarga producción. No inyectes muestras en la base de usuario.
+- El modo Developer se autorizó solo para la sesión de prueba. No lo actives al inicio ni cambies perfiles, otros plugins o sus configuraciones. No distribuyas versiones, no publiques y no hagas commits ni pushes sin autorización.

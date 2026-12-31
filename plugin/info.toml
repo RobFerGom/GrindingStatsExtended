@@ -1,0 +1,9 @@
+[meta]
+name = "Grinding Stats Extended"
+category = "Overlay"
+version = "0.1.5"
+author = "RobFerGom"
+
+[script]
+module = "GrindingStatsExtended"
+dependencies = ["GrindingStats"]

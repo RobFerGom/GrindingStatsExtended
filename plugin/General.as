@@ -1,6 +1,6 @@
 namespace General {
-    uint64 Respawns(bool session) {
-        return session ? GrindingStats::GetSessionRespawns() : GrindingStats::GetTotalRespawns();
+    uint64 Respawns(bool sessionOnly) {
+        return sessionOnly ? GrindingStats::GetSessionRespawns() : GrindingStats::GetTotalRespawns();
     }
 
     void Draw() {

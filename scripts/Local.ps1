@@ -1,16 +1,58 @@
-param([ValidateSet('Install','Uninstall')][string]$Action = 'Install')
+
+param(
+    [ValidateSet('Install', 'Uninstall')]
+    [string]$Action = 'Install'
+)
+
 $ErrorActionPreference = 'Stop'
-$source = (Resolve-Path "$PSScriptRoot\..\plugin").Path
-$plugins = (Resolve-Path "$env:USERPROFILE\OpenplanetNext\Plugins").Path
-$link = Join-Path $plugins 'GrindingStatsExtended'
-$existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
-if ($existing -and ($existing.LinkType -ne 'Junction' -or $existing.Target[0] -ne $source)) {
-    throw "Refusing to change an unrelated path: $link"
+
+# Resolve the local project and Openplanet plugin directories.
+$sourceDirectory = (Resolve-Path "$PSScriptRoot\..\plugin").Path
+
+$pluginsDirectory = (
+    Resolve-Path "$env:USERPROFILE\OpenplanetNext\Plugins"
+).Path
+
+$junctionPath = Join-Path $pluginsDirectory 'GrindingStatsExtended'
+$packagePath = "$junctionPath.op"
+
+# Check whether the development junction already exists.
+$existingItem = Get-Item `
+    -LiteralPath $junctionPath `
+    -Force `
+    -ErrorAction SilentlyContinue
+
+# Prevent modifications to unrelated files or directories.
+if ($existingItem) {
+    $isJunction = $existingItem.LinkType -eq 'Junction'
+    $hasCorrectTarget = $existingItem.Target[0] -eq $sourceDirectory
+
+    if (-not $isJunction -or -not $hasCorrectTarget) {
+        throw "Refusing to change an unrelated path: $junctionPath"
+    }
 }
+
+# Remove the development junction without deleting the source files.
 if ($Action -eq 'Uninstall') {
-    if ($existing) { [IO.Directory]::Delete($link) }
+    if ($existingItem) {
+        [IO.Directory]::Delete($junctionPath)
+    }
+
     return
 }
-if (Test-Path "$link.op") { throw "A packaged copy already exists: $link.op" }
-if (-not $existing) { New-Item -ItemType Junction -Path $link -Target $source | Out-Null }
-Write-Output "$link -> $source"
+
+# Prevent conflicts with an installed packaged version.
+if (Test-Path $packagePath) {
+    throw "A packaged copy already exists: $packagePath"
+}
+
+# Create the development junction if it does not exist.
+if (-not $existingItem) {
+    New-Item `
+        -ItemType Junction `
+        -Path $junctionPath `
+        -Target $sourceDirectory |
+        Out-Null
+}
+
+Write-Output "$junctionPath -> $sourceDirectory"

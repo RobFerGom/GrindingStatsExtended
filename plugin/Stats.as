@@ -5,33 +5,33 @@ uint64 matched;
 uint64 totalRestarts;
 uint64 visitRestarts;
 
-void EnsureSegment(uint cp) {
-    if (history.Length <= cp) {
-        history.Resize(cp + 1);
-        visit.Resize(cp + 1);
+void EnsureSegment(uint checkpoint) {
+    if (history.Length <= checkpoint) {
+        history.Resize(checkpoint + 1);
+        visit.Resize(checkpoint + 1);
     }
 }
 
-void Record(uint cp, uint count, bool confirmed) {
-    Store::Add(cp, count, confirmed);
-    EnsureSegment(cp);
-    history[cp] += count;
-    visit[cp] += count;
+void Record(uint checkpoint, uint count, bool confirmed) {
+    Store::Add(checkpoint, count, confirmed);
+    EnsureSegment(checkpoint);
+    history[checkpoint] += count;
+    visit[checkpoint] += count;
     if (confirmed) {
         matched++;
     }
 }
 
-void Confirm(uint cp) {
-    Store::ConfirmOne(cp);
+void Confirm(uint checkpoint) {
+    Store::ConfirmOne(checkpoint);
     matched++;
 }
 
-void RecordRestart(uint cp) {
-    Store::AddRestart(cp);
-    EnsureSegment(cp);
-    history[cp]++;
-    visit[cp]++;
+void RecordRestart(uint checkpoint) {
+    Store::AddRestart(checkpoint);
+    EnsureSegment(checkpoint);
+    history[checkpoint]++;
+    visit[checkpoint]++;
     totalRestarts++;
     visitRestarts++;
 }
